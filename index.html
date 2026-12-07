@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrophyFishing — где сайт теряет готовых покупателей</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  ШАБЛОН ПРОДАЮЩЕЙ ПРЕЗЕНТАЦИИ (8 блоков, светлая тема). Пример заполнен на tennis-mag.ru. Персонализация ≈ 10 минут:
+  1) Пройдите магазин как покупатель: каталог → карточка → корзина → оформление → оплата.
+     Проверьте: оплата на сайте · способы оплаты и частями · цена доставки до оформления ·
+     число полей и галочек · отзывы и рейтинг в карточке · распроданное в каталоге ·
+     регистрация перед оплатой · разные цены на один товар.
+     НЕ пишем то, что не исправим (скорость склада, трафик, цена на первом экране телефона).
+  2) Находки → CLIENT.issues (скрин + факт + последствие), самые денежные — первыми.
+  3) Скрин главной → img/home.jpg, метки (x,y в %) → CLIENT.markers.
+  4) Логотип → img/logo.png, товары и цены → CLIENT.product / catalog.
+-->
+<style>
+:root{
+  --bg:#f6f5f1; --bg2:#efede7; --card:#fff; --line:#e4e1d9;
+  --tx:#15171a; --mut:#5b6169; --dim:#8a8f96;
+  --acc:#15803d; --acc-h:#126c34; --accbg:#e7f4eb;
+  --warn:#e0562b; --warnbg:#fdf0ea; --r:20px;
+  --sh:0 1px 2px rgba(20,20,20,.04),0 8px 28px rgba(20,20,20,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font:400 17px/1.55 'Onest',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+section{padding:92px 0;border-top:1px solid var(--line)}
+.k{display:flex;gap:12px;align-items:center;color:var(--acc);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
+.k b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--acc);font-size:12px}
+h1{font-size:clamp(34px,5.4vw,62px);line-height:1.05;font-weight:800;letter-spacing:-.025em;max-width:900px}
+h2{font-size:clamp(28px,4vw,44px);line-height:1.1;font-weight:700;letter-spacing:-.02em;max-width:840px}
+h3{font-size:21px;line-height:1.25;font-weight:700}
+.lead{color:var(--mut);font-size:clamp(17px,1.6vw,20px);max-width:700px;margin-top:18px}
+.acc{color:var(--acc)} .warn{color:var(--warn)}
+.top{position:sticky;top:0;z-index:20;background:rgba(246,245,241,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;height:58px;font-size:14px;color:var(--mut)}
+.top strong{color:var(--tx);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--acc);color:#fff;padding:15px 24px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;font:inherit;font-weight:700;transition:transform .15s,background .15s}
+.btn:hover{background:var(--acc-h);transform:translateY(-1px)}
+.btn.ghost{background:var(--card);color:var(--tx);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--tx)}
+.btn.sm{padding:9px 16px;font-size:14px}
+.btn svg{width:20px;height:20px;flex:none}
+
+/* 01 */
+.hero{padding-top:60px;border-top:0}
+.hero h1 .acc{display:block}
+.shot{position:relative;margin-top:40px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:var(--sh)}
+.shot img{width:100%}
+.mk{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:grid;place-items:center;font-size:17px;text-decoration:none;box-shadow:0 0 0 6px rgba(224,86,43,.28),0 6px 18px rgba(0,0,0,.25);animation:pulse 2.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 13px rgba(224,86,43,.06),0 6px 18px rgba(0,0,0,.25)}}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
+.legend a{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px;color:var(--mut);text-decoration:none;transition:border-color .15s}
+.legend a:hover{border-color:var(--warn)}
+.legend i{flex:none;font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}
+.legend b{color:var(--tx);font-weight:600;display:block}
+
+/* 02 */
+.issues{display:grid;gap:22px;margin-top:44px}
+.iss{display:grid;grid-template-columns:1.3fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);scroll-margin-top:80px}
+.iss .pic{background:#f1f1ef;display:flex;align-items:center;padding:20px;border-right:1px solid var(--line)}
+.iss .pic img{width:100%;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.iss .txt{padding:30px 30px 28px}
+.iss .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;font-size:14px;margin-bottom:14px}
+.iss .fact{font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-top:18px;font-weight:600}
+.iss p{color:var(--mut);margin-top:6px}
+.iss .cons{margin-top:18px;padding:14px 16px;border-left:3px solid var(--warn);background:var(--warnbg);border-radius:0 10px 10px 0;color:var(--tx);font-size:16px}
+
+/* 03 calc */
+.calc{margin-top:40px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:34px;box-shadow:var(--sh)}
+.calc h3{font-size:22px;margin-bottom:24px}
+.inrow{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field{margin-bottom:24px}
+.field label{display:flex;justify-content:space-between;align-items:baseline;color:var(--mut);font-size:15px;font-weight:500;margin-bottom:10px}
+.field label output{color:var(--tx);font-weight:700;font-size:19px}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.num{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);font:inherit;font-size:20px;font-weight:600;padding:13px 18px;border-radius:999px}
+.num:focus{outline:2px solid var(--acc);border-color:transparent}
+.scen{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px;padding-top:28px;border-top:1px solid var(--line)}
+.scen .lbl{color:var(--mut);font-size:15px}
+.scen .ord{font-size:28px;font-weight:800;margin-top:4px}
+.scen .rev{color:var(--mut);margin-top:2px}
+.bars{margin-top:20px;display:grid;gap:8px}
+.bar{height:18px;border-radius:999px;background:var(--bg2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .35s}
+.bar.cur i{background:#9aa6b8}.bar.new i{background:var(--acc)}
+.extra{text-align:center;margin-top:30px;padding:26px;border-radius:16px;background:var(--accbg)}
+.extra .lbl{color:var(--mut)}
+.extra .big{font-size:clamp(38px,5vw,56px);font-weight:800;letter-spacing:-.02em;color:var(--acc);line-height:1.1;margin:6px 0}
+.extra .yr{font-size:21px;font-weight:700}
+.extra .sub{color:var(--mut);font-size:14px;margin-top:6px}
+.margin{display:grid;grid-template-columns:1fr auto;gap:10px 30px;align-items:end;margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.margin .field{margin:0}
+.margin .mv{text-align:right}
+.margin .mv span{display:block;color:var(--mut);font-size:14px}
+.margin .mv b{font-size:28px;font-weight:800}
+.note{color:var(--dim);font-size:14px;margin-top:22px}
+
+/* 04 */
+.steps{display:flex;gap:8px;margin-top:40px;flex-wrap:wrap}
+.steps button{flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);color:var(--mut);font:inherit;font-weight:600;padding:14px 16px;border-radius:14px;cursor:pointer;text-align:left}
+.steps button small{display:block;color:var(--dim);font-weight:600;font-size:12px;letter-spacing:.06em}
+.steps button.on{border-color:var(--acc);color:var(--tx);background:var(--accbg)}
+.steps button.on small{color:var(--acc)}
+.stage{display:grid;grid-template-columns:380px 1fr;gap:44px;margin-top:26px;align-items:center}
+.phone{background:#fff;color:#16181a;border-radius:36px;border:10px solid #16181a;min-height:560px;overflow:hidden;position:relative;box-shadow:0 30px 70px rgba(20,20,20,.18)}
+.phone .pb{height:52px;border-bottom:1px solid #eceef0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-weight:700;font-size:15px}
+.phone .pb em{font-style:normal;color:#8a9096;font-weight:500;font-size:13px}
+.ph{padding:16px 16px 34px;font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chips span{background:#f1f3f5;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600}
+.chips span.on{background:#16181a;color:#fff}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc{border:1px solid #eceef0;border-radius:14px;padding:10px}
+.pc .im{aspect-ratio:1;border-radius:10px;background:#fff center/contain no-repeat;margin-bottom:8px}
+.pc .t{font-size:12px;line-height:1.3;height:31px;overflow:hidden}
+.pc .p{font-weight:800;margin-top:4px}
+.pc .b{margin-top:8px;background:#16181a;color:#fff;border-radius:9px;text-align:center;font-size:12px;font-weight:700;padding:7px}
+.gbtn{background:#16181a;color:#fff;border-radius:12px;text-align:center;font-weight:700;padding:13px;margin-top:12px}
+.ok{display:inline-block;background:#e6f8ee;color:#127a42;border-radius:8px;font-size:12px;font-weight:700;padding:4px 8px}
+.stars{color:#f5a524;font-size:13px;letter-spacing:1px}
+.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f0f1f3}
+.opt{border:1.5px solid #e3e6e9;border-radius:12px;padding:10px 12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.opt.on{border-color:#16181a}
+.opt small{color:#8a9096}
+.ill{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;color:#9aa0a6}
+.expl h3{font-size:clamp(24px,2.6vw,30px)}
+.expl ul{list-style:none;margin-top:20px;display:grid;gap:12px}
+.expl li{display:flex;gap:12px;color:var(--mut)}
+.expl li::before{content:"";flex:none;width:20px;height:20px;margin-top:3px;border-radius:50%;background:var(--accbg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%2315803d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat}
+.expl li b{color:var(--tx);font-weight:600}
+.real{margin-top:22px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.cap{font-size:13px;color:var(--dim);margin-top:8px}
+
+/* 05 */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:28px;box-shadow:var(--sh)}
+.tile .v{font-size:clamp(40px,5vw,58px);font-weight:800;letter-spacing:-.03em;color:var(--acc);line-height:1}
+.tile p{color:var(--mut);margin-top:12px}
+.tile p b{color:var(--tx);font-weight:600;display:block;margin-bottom:2px}
+.oneline{margin-top:22px;color:var(--mut);font-size:15px}
+
+.inc-t{margin-top:48px;font-size:24px}
+.inc{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.ic{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--sh);display:flex;flex-direction:column}
+.ih{display:flex;gap:14px;align-items:center}
+.ii{flex:none;width:46px;height:46px;border-radius:12px;background:var(--accbg);color:var(--acc);display:grid;place-items:center}
+.ii svg{width:23px;height:23px}
+.ic h4{font-size:19px;line-height:1.25;font-weight:700}
+.ic p{color:var(--mut);font-size:15px;margin-top:14px}
+.chips2{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chips2 span{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:6px 11px;font-size:13px;font-weight:600}
+.chips2 span.hl{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.vis{margin-top:auto;padding-top:22px}
+.sync{display:flex;align-items:center;gap:8px;justify-content:center}
+.sync span{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;background:var(--bg)}
+.sync span.dark{background:var(--tx);color:#fff;border-color:var(--tx)}
+.sync i{flex:0 1 80px;height:0;border-top:2px dashed var(--acc);position:relative}
+.sync i::after{content:"";position:absolute;right:-1px;top:-7px;width:10px;height:10px;border-top:2px solid var(--acc);border-right:2px solid var(--acc);transform:rotate(45deg)}
+.sync span.crm,.sync span.dark{min-width:110px;text-align:center;padding:12px 20px;font-size:15px}
+.sync span.crm{background:var(--card);border-color:var(--acc);color:var(--tx)}
+.route{position:relative;height:96px}
+.route svg{width:100%;height:70px}
+.route span{position:absolute;bottom:0;font-size:13px;font-weight:600;color:var(--mut)}
+.route .a{left:0}.route .b{right:0;bottom:auto;top:4px}
+.pays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.pays div{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;font-weight:600;line-height:1.25}
+.pays span{flex:none;width:30px;height:30px;border-radius:8px;background:var(--bg);display:grid;place-items:center;color:var(--tx)}
+.pays svg{width:17px;height:17px}
+.bars2 .cap2{font-size:13px;font-weight:600;color:var(--mut)}
+.bars2 div{display:flex;align-items:flex-end;gap:6px;height:80px;margin-top:8px}
+.bars2 i{flex:1;background:var(--bg2);border-radius:4px 4px 0 0}
+.bars2 i.on{background:var(--acc)}
+.sync span{white-space:nowrap}
+@media (max-width:860px){.inc{grid-template-columns:1fr}.pays{grid-template-columns:1fr 1fr}.sync span{padding:8px 9px;font-size:12px}.sync{gap:5px}}
+
+/* 06 */
+.formula{display:grid;grid-template-columns:1fr 44px 1fr 44px 1fr;align-items:stretch;margin-top:40px}
+.formula .op{display:grid;place-items:center;font-size:34px;font-weight:300;color:var(--warn)}
+.fbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--sh);display:flex;flex-direction:column}
+.fbox .logo{height:118px;border-radius:14px;background:#000;display:flex;align-items:center;justify-content:center;gap:14px;color:#fff;padding:0 18px}
+.fbox .logo img{height:70px;width:auto}
+.fbox .logo span{font-weight:700;font-size:20px;letter-spacing:-.01em}
+.fbox h3{margin-top:20px;font-size:22px}
+.fbox ul{list-style:none;margin-top:10px;color:var(--mut);font-size:15px;display:grid;gap:6px}
+.fbox ul li::before{content:"· ";color:var(--dim)}
+.fbox.add .ico,.fbox.res .ico{height:118px;border-radius:14px;display:grid;place-items:center;font-size:44px;font-weight:800}
+.fbox.add .ico{background:var(--warnbg);color:var(--warn)}
+.fbox.res{border-color:var(--acc);background:linear-gradient(180deg,#fff,var(--accbg))}
+.fbox.res .ico{background:var(--acc);color:#fff;font-size:20px;text-align:center;line-height:1.3;padding:0 16px}
+.fbox.add ul li::before,.fbox.res ul li::before{content:"✓  ";color:var(--acc);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px;box-shadow:var(--sh)}
+.acts{list-style:none;counter-reset:a;display:grid;gap:16px;margin-top:6px}
+.acts li{counter-increment:a;display:flex;gap:16px;align-items:center;font-size:19px;font-weight:600}
+.acts li::before{content:counter(a);flex:none;width:44px;height:44px;border-radius:12px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800}
+.safe{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);color:var(--mut)}
+.safe b{color:var(--tx)}
+.tl{list-style:none;margin-top:16px}
+.tl li{position:relative;padding:0 0 18px 34px;color:var(--mut);font-size:15px}
+.tl li::before{content:"";position:absolute;left:6px;top:6px;width:11px;height:11px;border-radius:50%;border:2px solid var(--acc);background:var(--card)}
+.tl li::after{content:"";position:absolute;left:12px;top:20px;bottom:0;width:1px;background:var(--line)}
+.tl li:last-child::after{display:none}
+.tl li b{color:var(--tx);font-weight:600;display:block}
+.days{display:flex;align-items:baseline;gap:10px;margin-top:4px}
+.days .v{font-size:46px;font-weight:800;color:var(--acc);letter-spacing:-.02em}
+
+/* 07 */
+.trust{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;margin-top:40px}
+.stores{display:grid;gap:14px;align-content:start}
+.store{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-decoration:none;box-shadow:var(--sh);transition:border-color .15s,transform .15s}
+.store:hover{border-color:var(--acc);transform:translateY(-2px)}
+.store img{width:100%;aspect-ratio:16/8.5;object-fit:cover;object-position:top;background:#fff;border-bottom:1px solid var(--line)}
+.store div{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:14px}
+.store b{color:var(--tx);font-weight:700;font-size:16px}
+.store .go{color:var(--acc);font-weight:600}
+.me{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--sh)}
+.me img{width:100%;aspect-ratio:4/4.1;object-fit:cover;object-position:top}
+.me .in{padding:24px 26px 28px}
+.me q{display:block;font-size:19px;line-height:1.45;font-weight:500;quotes:"«" "»"}
+.me .who{margin-top:0;color:var(--mut);font-size:15px}
+.me .who b{color:var(--tx);font-weight:700;display:block;font-size:17px}
+
+.me .facts{margin-top:10px}
+.stores{grid-template-columns:repeat(3,1fr);gap:10px}
+.store{border-radius:14px}
+.store img{aspect-ratio:16/10}
+.store div{padding:8px 10px;display:block;font-size:12px;line-height:1.3}
+.store div b{display:block;font-size:13px}
+.store div span{color:var(--dim)}
+@media (max-width:860px){.stores{grid-template-columns:repeat(2,1fr)}}
+.me .facts div{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.me .facts div:first-child{border-top:0}
+.me .facts dt{font-weight:700;font-size:16px;line-height:1.3}
+.me .facts dd{color:var(--mut);font-size:14px;line-height:1.45}
+@media (max-width:480px){.me .facts div{grid-template-columns:1fr;gap:2px}}
+
+/* скрытые блоки — в готовом результате не показываются */
+body:not(.editmode) [data-hidden]{display:none!important}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,24px);opacity:0;background:var(--tx);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;transition:.25s;pointer-events:none;z-index:90}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/*EDITOR-CSS-START*/
+#ed-bar{position:fixed;left:16px;bottom:16px;z-index:80;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#15171a;color:#fff;padding:8px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:13px;max-width:calc(100vw - 32px)}
+#ed-bar[hidden]{display:none}
+#ed-bar button,#bk-tools button{background:#2b2f35;color:#fff;border:0;border-radius:9px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer}
+#ed-bar button:hover:not(:disabled),#bk-tools button:hover:not(:disabled){background:#3a3f46}
+#ed-bar button:disabled,#bk-tools button:disabled{opacity:.4;cursor:default}
+#ed-toggle{background:var(--acc)!important}
+#ed-more{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#ed-more[hidden]{display:none}
+#ed-st{color:#aab;padding:0 4px}
+#bk-tools{position:absolute;z-index:85;display:flex;gap:4px;background:#15171a;padding:5px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#bk-tools[hidden]{display:none}
+#bk-tools button{padding:6px 10px;font-size:13px}
+body.editmode [data-bk]{cursor:pointer}
+body.editmode [data-bk]:hover{outline:1px dashed rgba(21,128,61,.6);outline-offset:3px}
+body.editmode .bk-cur{outline:2px solid var(--acc)!important;outline-offset:3px}
+body.editmode [data-hidden]{opacity:.35;outline:2px dashed var(--warn)!important;outline-offset:3px}
+body.can-edit [data-ek]{cursor:text}
+[data-ek].editing{outline:none!important;border-bottom:2px solid var(--acc);background:rgba(21,128,61,.06);border-radius:4px 4px 0 0}
+/*EDITOR-CSS-END*/
+
+/* 08 */
+.cta{text-align:center;padding:110px 0 120px;background:var(--card)}
+.cta h2{margin:0 auto}
+.cta .lead{margin:18px auto 0}
+.cta .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.cta .ph-num{margin-top:26px;color:var(--mut);font-size:16px}
+.cta .ph-num a{color:var(--tx);font-weight:700;text-decoration:none}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--dim);font-size:13px;background:var(--card)}
+
+@media (max-width:860px){
+  section{padding:64px 0}
+  .tiles,.two,.trust,.inrow,.scen{grid-template-columns:1fr}
+  .iss{grid-template-columns:1fr}
+  .iss .pic{border-right:0;border-bottom:1px solid var(--line);padding:12px}
+  .stage{grid-template-columns:1fr}
+  .phone{max-width:360px;margin:0 auto;min-height:520px}
+  .mk{width:28px;height:28px;font-size:13px}
+  .calc,.box{padding:22px}
+  .formula{grid-template-columns:1fr}
+  .formula .op{height:44px}
+  .margin{grid-template-columns:1fr}
+  .margin .mv{text-align:left}
+  .top .hide{display:none}
+  .cta .btns .btn{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <span><strong id="t-name"></strong> <span class="hide">· разбор магазина</span></span>
+  <a class="btn sm" href="#cta">Обсудить демо</a>
+</div></div>
+
+<!-- 01 · «Это про меня?» -->
+<section class="hero"><div class="wrap">
+  <div class="k"><b>01</b> Ваш магазин глазами покупателя</div>
+  <h1 id="h-title"></h1>
+  <div class="shot" id="shot"><img id="shot-img" alt=""></div>
+  <div class="legend" id="legend"></div>
+</div></section>
+
+<!-- 02 · «Что не так?» -->
+<section><div class="wrap">
+  <div class="k"><b>02</b> Что мешает покупателю</div>
+  <h2 id="iss-title"></h2>
+  <div class="issues" id="issues"></div>
+</div></section>
+
+<!-- 03 · «Сколько я теряю?» -->
+<section><div class="wrap">
+  <div class="k"><b>03</b> Потенциал вашего магазина</div>
+  <h2>Тот же ассортимент. Тот же трафик. Больше завершённых покупок.</h2>
+  <p class="lead">Чтобы продавать больше, не обязательно покупать больше рекламы. Можно начать с тех, кто уже приходит на ваш сайт.</p>
+  <div class="calc">
+    <h3>Рассчитайте эффект на своих цифрах</h3>
+    <div class="inrow">
+      <div class="field"><label>Посетителей сайта в месяц</label><input class="num" id="c-vis" inputmode="numeric"></div>
+      <div class="field"><label>Средний чек, ₽</label><input class="num" id="c-check" inputmode="numeric"></div>
+    </div>
+    <div class="field"><label>Текущая конверсия в заказ <output id="o-conv"></output></label><input type="range" id="c-conv" min="0.2" max="5" step="0.1"></div>
+    <div class="field"><label>Рост конверсии после изменений <output id="o-up"></output></label><input type="range" id="c-up" min="0.1" max="2" step="0.1"></div>
+    <div class="scen">
+      <div><div class="lbl">Сейчас</div><div class="ord" id="r-co"></div><div class="rev" id="r-cr"></div></div>
+      <div><div class="lbl">При росте конверсии</div><div class="ord acc" id="r-no"></div><div class="rev" id="r-nr"></div></div>
+    </div>
+    <div class="bars"><div class="bar cur"><i id="b-cur"></i></div><div class="bar new"><i id="b-new"></i></div></div>
+    <div class="extra">
+      <div class="lbl">Дополнительная выручка</div>
+      <div class="big" id="r-month"></div>
+      <div class="yr" id="r-year"></div>
+      <div class="sub">При том же трафике и среднем чеке</div>
+    </div>
+    <div class="margin">
+      <div class="field"><label>Маржинальность <output id="o-mar"></output></label><input type="range" id="c-mar" min="5" max="80" step="1"></div>
+      <div class="mv"><span>Дополнительная прибыль</span><b id="r-mar"></b></div>
+    </div>
+    <p class="note">Расчёт показывает условный сценарий, а не гарантированный результат. Стартовые цифры — примерные: подставьте свои из Яндекс Метрики.</p>
+  </div>
+</div></section>
+
+<!-- 04 · «А как надо?» -->
+<section><div class="wrap">
+  <div class="k"><b>04</b> Как будет</div>
+  <h2 id="how-title"></h2>
+  <div class="steps" id="steps"></div>
+  <div class="stage">
+    <div class="phone" id="phone"></div>
+    <div class="expl" id="expl"></div>
+  </div>
+</div></section>
+
+<!-- 05 · «Не разорюсь на содержании?» -->
+<section><div class="wrap">
+  <div class="k"><b>05</b> Что это будет стоить вам после запуска</div>
+  <h2>Содержание магазина не превращается в новую статью расходов</h2>
+  <div class="tiles">
+    <div class="tile"><div class="v">0 ₽</div><p><b>за платформу</b>Без ежемесячной подписки за сайт.</p></div>
+    <div class="tile"><div class="v">0%</div><p><b>комиссии с продаж</b>Выручка с заказа остаётся вам, кроме обычной платы за эквайринг.</p></div>
+    <div class="tile"><div class="v">0</div><p><b>программистов в штате</b>Цены, товары и акции меняете сами — как в обычной таблице.</p></div>
+  </div>
+  <h3 class="inc-t">Что вы получаете вместе с магазином</h3>
+  <div class="inc">
+    <div class="ic">
+      <div class="ih"><span class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></span><h4>Цены и остатки обновляются сами</h4></div>
+      <p>Сайт связан с учётом и маркетплейсами: цены, остатки и данные клиентов синхронизируются автоматически — не нужно вести всё вручную.</p>
+      <div class="chips2"><span>МойСклад</span><span>1С</span><span>Ozon</span><span>Wildberries</span><span>Яндекс Маркет</span><span>Excel</span><span>YML-фид</span></div>
+      <div class="vis sync"><span class="crm">CRM</span><i></i><span class="dark">KIT</span></div>
+    </div>
+    <div class="ic">
+      <div class="ih"><span class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17.5" cy="17.5" r="1.6"/></svg></span><h4>Доставка по всей России — на выбор покупателя</h4></div>
+      <p>Службы подключаются в кабинете, покупатель сам выбирает способ и сразу видит цену. СДЭК, с которым вы уже работаете, остаётся.</p>
+      <div class="chips2"><span>Яндекс Доставка</span><span class=hl>СДЭК</span><span>Ozon Доставка</span><span>5Post</span><span>ПЭК</span><span>Dalli</span><span>своя курьерская</span></div>
+      <div class="vis route"><svg viewBox="0 0 300 70"><path d="M20 50 C80 10,120 20,160 30 S240 40,280 18" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="6 6"/><circle cx="20" cy="50" r="7" fill="var(--tx)"/><circle cx="280" cy="18" r="7" fill="var(--warn)"/></svg><span class="a">склад</span><span class="b">покупатель</span></div>
+    </div>
+    <div class="ic">
+      <div class="ih"><span class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><h4>Оплата прямо на сайте</h4></div>
+      <p>Безопасная оплата, промокоды и акции — купоны и бонусы работают прямо в корзине. Все способы доступны с первого дня, картой можно заплатить даже без входа в Яндекс ID.</p>
+      <div class="pays"><div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg></span>Карта любого банка</div><div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M15 12h2"/></svg></span>Яндекс Пэй</div><div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/></svg></span>СБП</div><div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 4"/></svg></span>Сплит — частями</div><div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg></span>Баллы Плюса</div><div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="12" cy="12" r="2.2"/></svg></span>При получении</div></div>
+    </div>
+    <div class="ic">
+      <div class="ih"><span class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5a3 3 0 0 1 0 6M21 19c0-2.6-1.5-4.4-3.6-5.1"/></svg></span><h4>Сайт и база клиентов — ваши</h4></div>
+      <p>Меняете дизайн, меню, статьи и фильтры сами, есть шаблоны для коллекций и карточек. Сайт одинаково работает в любом браузере и на телефоне. База клиентов с историей заказов и согласиями на рассылку — выгрузка в Excel в любой момент.</p>
+      <div class="vis bars2"><span class="cap2">база клиентов растёт</span><div><i style="height:14%"></i><i style="height:22%"></i><i style="height:18%"></i><i style="height:28%"></i><i style="height:34%"></i><i style="height:30%"></i><i style="height:40%"></i><i style="height:48%"></i><i style="height:46%"></i><i style="height:62%" class=on></i><i style="height:70%" class=on></i><i style="height:82%" class=on></i></div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 06 · «Сколько моего времени? Не сломаете?» -->
+<section><div class="wrap">
+  <div class="k"><b>06</b> Ваше время и риски</div>
+  <h2>Ничего не ломаем — только усиливаем</h2>
+  <div class="formula">
+    <div class="fbox">
+      <div class="logo"><img id="f-logo" alt=""><span id="f-name"></span></div>
+      <h3>Ваша основа</h3>
+      <ul id="f-base"></ul>
+    </div>
+    <div class="op">+</div>
+    <div class="fbox add">
+      <div class="ico">+</div>
+      <h3>Что добавляем</h3>
+      <ul id="f-add"></ul>
+    </div>
+    <div class="op">=</div>
+    <div class="fbox res">
+      <div class="ico">Магазин, который доводит до оплаты</div>
+      <h3>Результат</h3>
+      <ul id="f-res"></ul>
+    </div>
+  </div>
+  <div class="two">
+    <div class="box">
+      <div style="color:var(--mut);font-size:15px;margin-bottom:14px">От вас — три действия</div>
+      <ol class="acts"><li>Дать доступ к товарам</li><li>Согласовать макет</li><li>Принять результат</li></ol>
+      <p class="safe"><b>Старый сайт работает до самого переключения.</b> Заказы не останавливаются ни на день — новый магазин включаем, только когда вы его приняли.</p>
+    </div>
+    <div class="box">
+      <div style="color:var(--mut);font-size:15px">Плановый срок</div>
+      <div class="days"><span class="v">14</span><span>дней</span></div>
+      <ul class="tl">
+        <li><b>Демо на ваших товарах</b>Видите магазин до любых решений</li>
+        <li><b>Макет</b>Правки, пока не понравится</li>
+        <li><b>Перенос каталога</b>Товары, цены, фото, остатки</li>
+        <li><b>Оплата и доставка</b>Подключаем и проверяем тестовыми заказами</li>
+        <li><b>Переключение</b>Тот же адрес сайта, новый магазин</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- 07 · «Почему вам верить?» -->
+<section><div class="wrap">
+  <div class="k"><b>07</b> Кто я</div>
+  <h2>Магазины на Яндекс KIT</h2>
+  <div class="trust">
+    <div class="stores" id="stores"></div>
+    <div class="me">
+      <img src="img/me2.jpg" alt="Максим Лукьянов">
+      <div class="in">
+        <div class="who"><b>Максим Лукьянов</b></div>
+        <dl class="facts">
+          <div><dt>5+ лет</dt><dd>в российском и зарубежном e-commerce</dd></div>
+          <div><dt>Что работает сейчас</dt><dd>переношу на российские магазины решения, которые сегодня приносят продажи лучшим магазинам: оплату в пару касаний, понятную доставку, короткое оформление</dd></div>
+          <div><dt>15+ магазинов на Яндекс KIT</dt><dd>владельцы видят все заказы и клиентов в одной CRM, а покупатели не уходят со страницы оплаты</dd></div>
+        </dl>
+      </div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 08 · «Что дальше?» -->
+<section class="cta" id="cta"><div class="wrap">
+  <div class="k" style="justify-content:center"><b>08</b> Следующий шаг</div>
+  <h2 id="cta-title"></h2>
+  <p class="lead">Соберу демоверсию на ваших реальных товарах. Посмотрите, пощёлкаете с телефона — и решите.</p>
+  <div class="btns">
+    <a class="btn" id="b-tg" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4.2 2.9 11.4c-1.3.5-1.2 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.6Zm-3.4 3.3-8.6 7.8-.3 3.3-1.6-5.1 10.1-6.4c.5-.3.9-.1.4.4Z"/></svg>Telegram</a>
+    <a class="btn ghost" id="b-wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>WhatsApp</a>
+    <a class="btn ghost" id="b-max" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V6l8 8 8-8v12"/></svg>MAX</a>
+  </div>
+  <p class="ph-num">Или по телефону: <a id="b-ph"></a></p>
+</div></section>
+
+<footer><div class="wrap" id="foot"></div></footer>
+
+<div class="toast" id="toast"></div>
+<div id="ed-bar" hidden><button id="ed-toggle">✎ Редактировать</button><span id="ed-more" hidden><span id="ed-st"></span><button id="ed-save">Сохранить</button><button id="ed-export">Скачать HTML</button><button id="ed-reset" title="Вернуть исходный порядок и все скрытые блоки">Сбросить раскладку</button></span></div><div id="bk-tools" hidden><button id="bk-up">↑</button><button id="bk-down">↓</button><button id="bk-parent" title="Выбрать блок уровнем выше">⤒ Весь блок</button><button id="bk-hide">✕ Скрыть</button></div><!--ed-bar-->
+<script id="edits" type="application/json">{}</script>
+<script id="layout" type="application/json">{"order":{},"hidden":["c3.2"]}</script>
+<script>
+/* ============ ПЕРСОНАЛИЗАЦИЯ: меняйте только этот объект ============ */
+const CLIENT = {
+  name: 'TrophyFishing',
+  site: 'spb.trophyfishing.ru',
+  title: ['TrophyFishing:', 'где сайт теряет готовых покупателей'],
+  shot: 'img/home.jpg',
+  logo: 'img/logo.png', logoBg: '#fff', logoText: false,
+  markers: [                     // x, y — в процентах от скриншота; номер метки = номер проблемы ниже
+    { x: 5.3,  y: 3.0,  t: 'Доставка',     d: '450 ₽ — и тут же «рассчитывается в ручную»' },
+    { x: 92.3, y: 9.8,  t: 'Оформление',   d: 'Десять полей и «Вам перезвонить?»' },
+    { x: 92.3, y: 21.0, t: 'Оплата',       d: 'Перевод или карта, без СБП и частями' },
+    { x: 41.2, y: 3.0,  t: 'Отзывы',       d: 'На главной первыми — отзывы с одной звездой' },
+    { x: 46.3, y: 11.5, t: 'Адрес',        d: '«Санкт-Петербург» с московским адресом' }
+  ],
+  issuesTitle: 'Пять мест, где покупатель передумывает',
+  issues: [
+    { img: 'img/del.jpg',
+      h: 'Цену доставки показывают — и тут же пишут, что она не окончательная',
+      fact: 'В оформлении: «Стоимость доставки: 450 ₽», а прямо под ней — «ВНИМАНИЕ!!! Доставка рассчитывается в ручную». Для удочек — ещё труба «от 100 рублей», наложенным платежом — не больше 5 000 ₽.',
+      cons: 'Покупатель не знает, сколько заплатит в итоге, и ждёт пересчёта от менеджера. Неизвестная доплата — одна из самых частых причин бросить корзину.' },
+    { img: 'img/form.jpg',
+      h: 'До заказа — десять полей и вопрос «Вам перезвонить?»',
+      fact: 'Имя, фамилия, телефон, email, галочка согласия, страна, регион из списка, город, улица-дом-квартира, индекс — и ещё выбор «Да! Буду ждать звонка» или «Нет! Звоните только по необходимости».',
+      cons: 'С телефона это несколько минут ввода. Каждое лишнее поле — повод отложить покупку «на вечер». А вечером покупатель уже листает другой магазин.' },
+    { img: 'img/pay.jpg',
+      h: 'Оплата — переводом или картой, без СБП и частями',
+      fact: 'В оформлении два варианта: «Онлайн перевод» и «Оплата кредитной картой». На странице «Доставка и Оплата» — «наличными курьеру, либо на расчетный счет». Ни СБП, ни оплаты частями — а удилище стоит 12 795 ₽.',
+      cons: 'Кто привык платить в два касания по СБП или разбивать покупку на части, найдёт это в другом магазине.' },
+    { img: 'img/rev.jpg',
+      h: 'На главной первыми видны отзывы с одной звездой',
+      fact: 'В блоке «Последние отзывы» на главной первыми стоят: «Шнур дерьмо деньги на ветер.» и «У нет ничего.А в сайт глянешь так богато.лажа.» — оба с одной звездой.',
+      cons: 'Это первое, что новый покупатель узнаёт о магазине. Даже если пятёрок больше, запоминаются именно эти.' },
+    { img: 'img/addr.jpg',
+      h: 'Магазин «в Санкт-Петербурге» — с московским адресом и телефонами',
+      fact: 'В шапке: «г. Санкт-Петербург, Мамыри 12 стр4 41км МКАД», телефоны +7 (495). На главной — «Мы находимся в Санкт-Петербурге», а в подвале — «г. Москва ул. Шереметьевская».',
+      cons: 'Покупатель из Петербурга не понимает, где магазин и можно ли забрать заказ самому. Сомнение «а настоящий ли это магазин» — повод уйти.' }
+  ],
+  /* блоки 01–02: эти значения главнее тех, что выше */
+  markers: [
+    { x: 5.3,  y: 3.0,  t: 'Доставка',   d: '450 ₽, но «рассчитывается в ручную»' },
+    { x: 92.3, y: 9.8,  t: 'Оформление', d: 'Десять полей и «Вам перезвонить?»' },
+    { x: 92.3, y: 21.0, t: 'Оплата',     d: '«Кредитной картой» или переводом' },
+    { x: 41.2, y: 3.0,  t: 'Отзывы',     d: 'Первыми — отзывы с одной звездой' },
+    { x: 46.3, y: 11.5, t: 'Адрес',      d: 'Петербург, но адрес московский' }
+  ],
+  issuesTitle: 'Попробовал купить удилище — вот что мешает',
+  issues: [
+    { img: 'img/del.jpg',
+      h: 'Цена доставки есть, но она не окончательная',
+      fact: 'В оформлении: «Стоимость доставки: 450 ₽», а прямо под ней — «ВНИМАНИЕ!!! Доставка рассчитывается в ручную». Для удочек — ещё труба «от 100 рублей».',
+      cons: 'Сколько заплатить в итоге, покупатель узнаёт только после ручного пересчёта.' },
+    { img: 'img/form.jpg',
+      h: 'Десять полей и «Вам перезвонить?»',
+      fact: 'Имя, фамилия, телефон, email, галочка согласия, страна, регион, город, улица-дом-квартира, индекс — и ещё выбор «Да! Буду ждать звонка» или «Нет! Звоните только по необходимости».',
+      cons: 'Нет автозаполнения: при следующем заказе всё вводится заново.' },
+    { img: 'img/pay.jpg',
+      h: 'Оплата — «кредитной картой» или переводом',
+      fact: 'В оформлении два варианта: «Онлайн перевод» и «Оплата кредитной картой». СБП нет. Удилище стоит 12 795 ₽.',
+      cons: '«Кредитной картой» звучит так, будто обычной дебетовой заплатить нельзя.' },
+    { img: 'img/rev.jpg',
+      h: 'Первыми на главной — отзывы с одной звездой',
+      fact: 'В блоке «Последние отзывы» первыми стоят: «Шнур дерьмо деньги на ветер.» и «У нет ничего.А в сайт глянешь так богато.лажа.»',
+      cons: 'Новый покупатель видит их раньше, чем каталог.' },
+    { img: 'img/addr.jpg',
+      h: 'Магазин «в Санкт-Петербурге» с московским адресом',
+      fact: 'В шапке: «г. Санкт-Петербург, Мамыри 12 стр4 41км МКАД», телефоны +7 (495). На главной — «Мы находимся в Санкт-Петербурге», а в подвале — «г. Москва ул. Шереметьевская».',
+      cons: 'Непонятно, где магазин и можно ли забрать заказ самому.' }
+  ],
+  calc: { visitors: 3000, check: 4000, conv: 1.0, up: 0.5, margin: 30 },
+  product: { name: 'Мультипликаторная катушка ТОМАГАВК 30LH', short: 'Катушка ТОМАГАВК 30LH', price: 8870, img: 'img/p0.jpg', rating: 'отзывы покупателей' },
+  catalog: [
+    { t: 'Катушка ТОМАГАВК 30LH', p: 8870, img: 'img/p0.jpg' },
+    { t: 'Удилище ТОМАГАВК 2.30м, 40-220г', p: 12795, img: 'img/p1.jpg' },
+    { t: 'Удилище ТОМАГАВК 2.30м, 30-170г', p: 11120, img: 'img/p2.jpg' },
+    { t: 'Воблер Rapala Gold Miner 30', p: 1695, img: 'img/p3.jpg' }
+  ],
+  chips: ['Удилища', 'Катушки', 'Приманки', 'Шнуры'],
+  how: {
+    title: 'Покупатель выбирает, платит и получает подтверждение — за минуту, без звонка',
+    cat:  ['<b>Наличие</b> — как сейчас, на каждой карточке', '<b>Фильтры</b> по тесту, длине, бренду', '<b>Цена и «Купить»</b> на каждой карточке'],
+    prod: ['<b>Отзывы</b> сразу под названием', '<b>Цена доставки</b> в ваш город — до корзины', '<b>Оплата частями</b> рядом с ценой'],
+    cart: ['<b>Имя и телефон</b> — без страны, региона и индекса', '<b>Без «Вам перезвонить?»</b> — подтверждение приходит само', '<b>Купон и бонусы</b> — в одном поле'],
+    co:   ['<b>Картой, по СБП, частями</b> — прямо на странице', '<b>СДЭК, Яндекс Доставка, 5Post</b> — цена окончательная сразу', '<b>Подтверждение и трек-номер</b> приходят автоматически'],
+    ship: [{ t: 'Курьер по Петербургу', s: '1–2 дня', p: '450 ₽' }, { t: 'Пункт выдачи СДЭК', s: 'по всей России', p: 'цена сразу' }]
+  },
+  base: ['Домен trophyfishing.ru и бренд', 'Снасти, проверенные на рыбалке', 'Бонусы и отзывы покупателей', 'Работа без выходных, 9:00–22:00'],
+  add:  ['Оплата картой, СБП и частями', 'Окончательная цена доставки сразу', 'Короткое оформление', 'Аккуратные отзывы и контакты'],
+  res:  ['Заказ оплачен без звонка', 'Больше заказов с того же трафика', 'Меньше ручного пересчёта доставки']
+};
+const STORES = [
+  { name: 'NBC', url: 'https://nbcmerch.ru/', img: 'img/kit2/t0.jpg', cat: 'спортивная одежда' },
+  { name: 'MARATTI', url: 'https://maratti.ru/', img: 'img/kit2/t1.jpg', cat: 'мужская обувь' },
+  { name: 'Vestiseven', url: 'https://vestiseven.ru/', img: 'img/kit2/t2.jpg', cat: 'медицинская одежда' },
+  { name: 'Kallisto Spirit', url: 'https://kallisto-18.ru/', img: 'img/kit2/t3.jpg', cat: 'пляжная одежда' },
+  { name: 'COOLiS', url: 'https://coolis.market/', img: 'img/kit2/t4.jpg', cat: 'бутылки для воды' },
+  { name: 'DEWI', url: 'https://dewi-jewelry.ru/', img: 'img/kit2/t5.jpg', cat: 'украшения' },
+  { name: 'Actually', url: 'https://actually.beauty/', img: 'img/kit2/t6.jpg', cat: 'уходовая косметика' },
+  { name: 'C.U.B.', url: 'https://shop-cub.ru/', img: 'img/kit2/t7.jpg', cat: 'косметика для волос' },
+  { name: 'Kristaller Pro', url: 'https://kristaller.ru/', img: 'img/kit2/t8.jpg', cat: 'профессиональная косметика' },
+  { name: 'DELLWELL', url: 'https://dellwell.store/', img: 'img/kit2/t9.jpg', cat: 'бытовая техника' },
+  { name: 'Tumbly', url: 'https://tumbly.ru/', img: 'img/kit2/t10.jpg', cat: 'плюшевые мишки' },
+  { name: 'Нерест', url: 'https://nerestnn.ru/', img: 'img/kit2/t11.jpg', cat: 'деликатесы' }
+];
+const STORES_OLD = [   // реальные магазины на той же платформе — ссылки должны открываться
+  { name: 'Dr.Hauschka', url: 'https://dr-hauschka.ru/', img: 'img/kit1.jpg' },
+  { name: 'Lunacy',      url: 'https://shop.lunacy.ru/', img: 'img/kit2.jpg' }
+];
+const ME = {
+  tg: 'https://t.me/Maxim_Lukianov',
+  wa: '79213256928',
+  max: 'https://max.ru/u/f9LHodD0cOLO-Z4-TMaJrYjmOUDT9EgfZYX6Rn8gNAqPGgg863kZOJdubp8',
+  phone: '+7 921 325-69-28',
+  msg: 'Максим, добрый день! Посмотрел презентацию. Хотел бы обсудить создание бесплатной демоверсии нашего интернет-магазина'
+};
+/* =================================================================== */
+
+const $ = id => document.getElementById(id);
+const rub = n => Math.round(n).toLocaleString('ru-RU').replace(/[ ,]/g,' ') + ' ₽';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const plural = (n, a, b, c) => { n = Math.abs(n) % 100; const m = n % 10; return n > 10 && n < 20 ? c : m > 1 && m < 5 ? b : m === 1 ? a : c; };
+
+document.title = CLIENT.name + ' — где сайт теряет готовых покупателей';
+$('t-name').textContent = CLIENT.name;
+$('h-title').innerHTML = esc(CLIENT.title[0]) + ' <span class="acc">' + esc(CLIENT.title[1]) + '</span>';
+$('shot-img').src = CLIENT.shot; $('shot-img').alt = 'Главная страница ' + CLIENT.site;
+CLIENT.markers.forEach((m, i) => {
+  const a = document.createElement('a');
+  a.className = 'mk'; a.textContent = i + 1; a.href = '#iss' + (i + 1); a.dataset.iss = i + 1;
+  a.style.left = m.x + '%'; a.style.top = m.y + '%'; a.title = m.t;
+  $('shot').appendChild(a);
+  $('legend').insertAdjacentHTML('beforeend', `<a href="#iss${i+1}" data-iss="${i+1}"><i>${i+1}</i><span><b>${esc(m.t)}</b>${esc(m.d)}</span></a>`);
+});
+
+$('iss-title').textContent = CLIENT.issuesTitle;
+CLIENT.issues.forEach((x, i) => $('issues').insertAdjacentHTML('beforeend', `
+  <div class="iss" id="iss${i+1}">
+    <div class="pic"><img src="${x.img}" alt="Скриншот с сайта ${esc(CLIENT.site)}" loading="lazy"></div>
+    <div class="txt"><span class="n">${i+1}</span><h3>${esc(x.h)}</h3>
+      <div class="fact">Что на сайте</div><p>${esc(x.fact)}</p>
+      <div class="cons">${esc(x.cons)}</div></div>
+  </div>`));
+
+/* calculator: конверсия */
+const C = CLIENT.calc;
+$('c-vis').value = C.visitors; $('c-check').value = C.check;
+$('c-conv').value = C.conv; $('c-up').value = C.up; $('c-mar').value = C.margin;
+const num = el => +String(el.value).replace(/\D/g,'') || 0;
+const fmt1 = v => (+v).toFixed(1).replace('.', ',');
+function calc(){
+  const vis = num($('c-vis')), chk = num($('c-check')), cv = +$('c-conv').value, up = +$('c-up').value, mar = +$('c-mar').value;
+  $('o-conv').textContent = fmt1(cv) + '%';
+  $('o-up').textContent = '+' + fmt1(up) + ' п. п.';
+  $('o-mar').textContent = mar + '%';
+  const co = Math.round(vis * cv / 100), no = Math.round(vis * (cv + up) / 100);
+  const cr = co * chk, nr = no * chk, ex = nr - cr;
+  $('r-co').textContent = co + ' ' + plural(co, 'заказ', 'заказа', 'заказов');
+  $('r-no').textContent = no + ' ' + plural(no, 'заказ', 'заказа', 'заказов');
+  $('r-cr').textContent = rub(cr) + ' / мес';
+  $('r-nr').textContent = rub(nr) + ' / мес';
+  $('b-cur').style.width = (nr ? cr / nr * 100 : 0) + '%';
+  $('b-new').style.width = (nr ? 100 : 0) + '%';
+  $('r-month').textContent = '+' + rub(ex) + ' / мес';
+  $('r-year').textContent = '+' + rub(ex * 12) + ' за год';
+  $('r-mar').textContent = rub(ex * mar / 100) + ' / мес';
+}
+['c-vis','c-check','c-conv','c-up','c-mar'].forEach(id => $(id).addEventListener('input', calc));
+calc();
+
+/* how it will be */
+const P = CLIENT.product, price = rub(P.price), H = CLIENT.how;
+$('how-title').textContent = H.title;
+const STEPS = [
+  { s: 'Каталог', h: 'Сразу видно, что можно купить', li: H.cat,
+    ph: `<div class="pb">${esc(CLIENT.site)}<em>🔍</em></div><div class="ph"><div class="chips">${CLIENT.chips.map((c,i)=>`<span class="${i?'':'on'}">${esc(c)}</span>`).join('')}</div>
+      <div class="pg">${CLIENT.catalog.map(c=>`<div class="pc"><div class="im" style="background-image:url(${c.img})"></div><div class="t">${esc(c.t)}</div><div class="p">${rub(c.p)}</div><div class="b">Купить</div></div>`).join('')}</div></div>` },
+  { s: 'Товар', h: 'Всё для решения — на одном экране', li: H.prod,
+    ph: `<div class="pb">‹ Назад<em>♡</em></div><div class="ph"><div class="pc" style="border:0;padding:0"><div class="im" style="aspect-ratio:1.5;background-image:url(${P.img})"></div></div>
+      <div style="font-weight:700;font-size:16px;line-height:1.3;margin-top:4px">${esc(P.name)}</div>
+      ${P.rating ? `<div style="margin-top:4px"><span class="stars">★★★★★</span> <span style="font-size:12px;color:#5f666d">${esc(P.rating)}</span></div>` : ''}
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="font-size:24px;font-weight:800">${price}</span><span class="ok">В наличии</span></div>
+      <div style="color:#5f666d;font-size:13px;margin-top:6px">или 4 платежа по ${rub(P.price/4)}</div>
+      <div style="color:#5f666d;font-size:13px;margin-top:2px">Доставка ${esc(H.ship[0].s)} · ${esc(H.ship[0].p)}</div>
+      <div class="gbtn">Добавить в корзину</div></div>` },
+  { s: 'Корзина', h: 'Без лишних полей и галочек', li: H.cart,
+    ph: `<div class="pb">Корзина<em>1 товар</em></div><div class="ph"><div style="display:flex;gap:10px;align-items:center"><div class="pc" style="padding:0;border:0;width:64px"><div class="im" style="margin:0;background-image:url(${P.img})"></div></div><div style="flex:1"><div style="font-size:13px;line-height:1.3">${esc(P.short)}</div><div style="font-weight:800;margin-top:3px">${price}</div></div></div>
+      <div style="margin-top:16px"><div class="row"><span>Товар</span><b>${price}</b></div><div class="row"><span>Доставка</span><b>${esc(H.ship[0].p)}</b></div><div class="row" style="border:0"><span>Итого</span><b>от ${rub(P.price + parseInt(H.ship[0].p.replace(/\D/g,'')))}</b></div></div>
+      <div class="gbtn">Оформить заказ</div><div style="text-align:center;color:#8a9096;font-size:12px;margin-top:8px">Имя и телефон — и всё</div></div>` },
+  { s: 'Оформление', h: 'Оплатил — и заказ уже принят', li: H.co, real: true,
+    ph: `<div class="pb">Оформление<em>шаг 2 из 2</em></div><div class="ph"><div style="font-weight:700">Доставка</div>
+      ${H.ship.map((o,i)=>`<div class="opt${i?'':' on'}"><span>${esc(o.t)}<br><small>${esc(o.s)}</small></span><b>${esc(o.p)}</b></div>`).join('')}
+      <div style="font-weight:700;margin-top:14px">Оплата</div>
+      <div class="opt on"><span>Картой онлайн</span><span>●</span></div><div class="opt"><span>СБП</span><span>○</span></div><div class="opt"><span>Частями · 4 платежа</span><span>○</span></div>
+      <div class="gbtn">Оплатить ${price}</div></div>` }
+];
+function show(i){
+  const S = STEPS[i];
+  document.querySelectorAll('#steps button').forEach((b,k) => b.classList.toggle('on', k === i));
+  $('phone').innerHTML = S.ph + '<div class="ill">иллюстрация · ваш магазин после запуска</div>';
+  $('expl').innerHTML = `<h3>${S.h}</h3><ul>${S.li.map(l=>`<li><span>${l}</span></li>`).join('')}</ul>` +
+    (S.real ? `<div class="real"><img src="img/kit1.jpg" alt="Оформление заказа в работающем магазине" loading="lazy"></div><p class="cap">Так оформление выглядит в работающем магазине на той же платформе — <a href="https://dr-hauschka.ru/" target="_blank" rel="noopener">Dr.Hauschka</a>.</p>` : '');
+}
+STEPS.forEach((S,i) => $('steps').insertAdjacentHTML('beforeend', `<button><small>ШАГ ${i+1}</small>${S.s}</button>`));
+document.querySelectorAll('#steps button').forEach((b,i) => b.onclick = () => show(i));
+show(0);
+
+/* 06 formula */
+$('f-logo').src = CLIENT.logo; $('f-logo').alt = CLIENT.name; $('f-name').textContent = CLIENT.name;
+if (CLIENT.logoBg) { const lb = document.querySelector('.fbox .logo'); lb.style.background = CLIENT.logoBg; lb.style.border = '1px solid var(--line)'; }
+if (CLIENT.logoText === false) $('f-name').remove();
+const li = (id, arr) => $(id).innerHTML = arr.map(x => `<li>${esc(x)}</li>`).join('');
+li('f-base', CLIENT.base); li('f-add', CLIENT.add); li('f-res', CLIENT.res);
+
+/* 07 stores */
+STORES.forEach(s => $('stores').insertAdjacentHTML('beforeend',
+  `<a class="store" href="${s.url}" target="_blank" rel="noopener"><img src="${s.img}" alt="Оформление заказа в магазине ${esc(s.name)}"><div><b>${esc(s.name)}</b><span>${esc(s.cat)}</span></div></a>`));
+$('stores').insertAdjacentHTML('beforeend', '');
+
+/* 08 CTA */
+$('cta-title').textContent = 'Посмотрите ' + CLIENT.name + ' в новом виде — бесплатно';
+$('b-tg').href = ME.tg;
+$('b-wa').href = 'https://wa.me/' + ME.wa + '?text=' + encodeURIComponent(ME.msg);
+$('b-max').href = ME.max;
+$('b-ph').href = 'tel:' + ME.phone.replace(/[^\d+]/g,''); $('b-ph').textContent = ME.phone;
+$('foot').textContent = CLIENT.name + ' × новый интернет-магазин · Максим Лукьянов';
+
+/* ===== Применение правок текста и раскладки (работает и в экспорте) ===== */
+const STATE = (() => {
+  const rd = id => { try { return JSON.parse(document.getElementById(id).textContent || '{}'); } catch(e) { return {}; } };
+  const EDITS = rd('edits'), LAYOUT = rd('layout');
+  LAYOUT.order = LAYOUT.order || {}; LAYOUT.hidden = LAYOUT.hidden || [];
+  const SEL = 'h1,h2,h3,h4,p,li,dt,dd,.cons,.k,.legend span,.store span';
+  const texts = [...document.querySelectorAll(SEL)].filter(el =>
+    !el.closest('.phone,#expl,#steps,.top,script') && !el.querySelector('ul,ol,dl,input,output,img,svg,a,div,p,li,.legend span'));
+  const clean = html => {
+    const t = document.createElement('template'); t.innerHTML = html;
+    const walk = n => [...n.childNodes].forEach(c => {
+      if (c.nodeType === 3) return;
+      if (c.nodeType !== 1 || !['B','STRONG','BR','SPAN'].includes(c.tagName)) { c.replaceWith(document.createTextNode(c.textContent)); return; }
+      const keep = c.tagName === 'SPAN' && c.classList.contains('acc');
+      [...c.attributes].forEach(a => c.removeAttribute(a.name)); if (keep) c.className = 'acc'; walk(c);
+    });
+    walk(t.content); return t.innerHTML.replace(/&nbsp;/g,' ').trim();
+  };
+  texts.forEach((el, i) => { const k = 'e' + i; el.dataset.ek = k; if (EDITS[k] != null) el.innerHTML = clean(EDITS[k]); });
+  // блоки, которые можно двигать и скрывать
+  const CONT = '.wrap,#issues,.legend,.tiles,.inc,.two,.acts,.tl,.facts,.stores,.fbox ul,.pays,.chips2,.btns,.trust';
+  const conts = [{ el: document.body, k: 'b' }, ...[...document.querySelectorAll(CONT)]
+    .filter(c => !c.closest('.top,footer,.phone')).map((el, i) => ({ el, k: 'c' + i }))];
+  conts.forEach(({ el, k }) => {
+    el.dataset.bkc = k;
+    [...el.children].forEach((ch, i) => {
+      if (k === 'b' && ch.tagName !== 'SECTION') return;
+      if (k !== 'b' && ch.matches('script,.op')) return;
+      ch.dataset.bk = k + '.' + i; ch.dataset.bkp = k;
+    });
+  });
+  Object.entries(LAYOUT.order).forEach(([k, keys]) => {
+    const c = document.querySelector(`[data-bkc="${k}"]`); if (!c) return;
+    const anchor = k === 'b' ? document.querySelector('footer') : null;
+    keys.forEach(key => { const ch = c.querySelector(`:scope > [data-bk="${key}"]`); if (ch) c.insertBefore(ch, anchor); });
+  });
+  LAYOUT.hidden.forEach(key => { const el = document.querySelector(`[data-bk="${key}"]`); if (el) el.dataset.hidden = '1'; });
+  // нумерация проблем: скрытые выпадают, остальные идут 1, 2, 3… в текущем порядке; метки и легенда — следом
+  function renumber(){
+    const vis = [...document.querySelectorAll('#issues > .iss')].filter(x => !x.dataset.hidden);
+    const num = {}; vis.forEach((x, i) => { num[x.id.replace('iss', '')] = i + 1; const n = x.querySelector('.n'); if (n) n.textContent = i + 1; });
+    document.querySelectorAll('.mk[data-iss]').forEach(m => { const v = num[m.dataset.iss]; m.style.display = v ? '' : 'none'; if (v) m.textContent = v; });
+    const lg = document.getElementById('legend');
+    const items = [...lg.querySelectorAll(':scope > a[data-iss]')];
+    items.forEach(a => { const v = num[a.dataset.iss]; a.style.display = v ? '' : 'none'; if (v) a.querySelector('i').textContent = v; });
+    items.sort((p, q) => (num[p.dataset.iss] || 99) - (num[q.dataset.iss] || 99)).forEach(a => lg.appendChild(a));
+  }
+  renumber();
+  return { EDITS, LAYOUT, texts, clean, renumber };
+})();
+
+/*EDITOR-START*/
+(function(){
+  const { EDITS, LAYOUT, texts, clean, renumber } = STATE;
+  const $t = id => document.getElementById(id);
+  const toast = (m, ms) => { const t = $t('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms || 2200); };
+  let art = null, dl = null, dirty = 0, cur = null, on = false, owner = false, tm = null;
+
+  async function source(){
+    const r = await fetch(location.href, { cache: 'no-store' }); const src = r.ok ? await r.text() : '';
+    if (!/<script id="layout" type="application\/json">/.test(src)) throw new Error('nosrc');
+    const j = o => JSON.stringify(o).replace(/</g, '\\u003c');
+    return src.replace(/(<script id="edits" type="application\/json">)[\s\S]*?(<\/script>)/, (m, a, b) => a + j(EDITS) + b)
+              .replace(/(<script id="layout" type="application\/json">)[\s\S]*?(<\/script>)/, (m, a, b) => a + j(LAYOUT) + b);
+  }
+  async function save(){
+    if (!dirty) return true;
+    try { $t('ed-st').textContent = 'Сохраняю…'; const html = await source();
+      try { sessionStorage.setItem('ed-on', on ? '1' : ''); } catch(e) {}
+      await art.publish(html); dirty = 0; status(); toast('Сохранено'); return true; }
+    catch(e) { toast(/conflict/i.test(e && (e.code || e.message)) ? 'Страницу изменили в другом окне — обновите её' : 'Не удалось сохранить'); status(); return false; }
+  }
+  async function exportHtml(){
+    try {
+      toast('Готовлю файл…', 6000);
+      let html = (await source())
+        .replace(/\/\*EDITOR-START\*\/[\s\S]*?\/\*EDITOR-END\*\//, '')
+        .replace(/\/\*EDITOR-CSS-START\*\/[\s\S]*?\/\*EDITOR-CSS-END\*\//, '')
+        .replace(/<div id="ed-bar"[\s\S]*?<!--ed-bar-->/, '');
+      const imgs = [...new Set(html.match(/img\/[A-Za-z0-9_.-]+\.(?:jpe?g|png)/g) || [])];
+      for (const p of imgs) {
+        const b = await (await fetch(p)).blob();
+        const d = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+        html = html.split(p).join(d);
+      }
+      const name = (CLIENT.site || 'prezentaciya').replace(/[^\w.-]+/g, '-') + '-prezentaciya.html';
+      if (dl) await dl.save({ filename: name, data: new Blob([html], { type: 'text/html' }) });
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = name; a.click(); }
+      toast('Файл готов: только результат, без режима редактирования', 3500);
+    } catch(e) { toast('Не удалось подготовить файл'); }
+  }
+  function status(){ $t('ed-st').textContent = dirty ? `Несохранённых изменений: ${dirty}` : 'Все изменения сохранены'; $t('ed-save').disabled = !dirty; }
+  const mark = () => { dirty++; status(); };
+
+  /* панель над блоком */
+  const tools = $t('bk-tools');
+  function pick(el){
+    document.querySelectorAll('.bk-cur').forEach(x => x.classList.remove('bk-cur'));
+    cur = el; if (!el) { tools.hidden = true; return; }
+    el.classList.add('bk-cur');
+    const r = el.getBoundingClientRect();
+    tools.hidden = false;
+    tools.style.top = Math.max(scrollY + 64, scrollY + r.top - 40) + 'px';
+    tools.style.left = Math.min(scrollX + r.right - tools.offsetWidth, scrollX + innerWidth - tools.offsetWidth - 8) + 'px';
+    $t('bk-hide').textContent = el.dataset.hidden ? '↺ Вернуть' : '✕ Скрыть';
+    $t('bk-up').disabled = !sib(el, -1); $t('bk-down').disabled = !sib(el, 1);
+    $t('bk-parent').disabled = !el.parentElement.closest('[data-bk]');
+  }
+  const sib = (el, d) => { let s = d < 0 ? el.previousElementSibling : el.nextElementSibling;
+    while (s && !s.dataset.bk) s = d < 0 ? s.previousElementSibling : s.nextElementSibling; return s; };
+  function record(c){ const k = c.dataset.bkc; LAYOUT.order[k] = [...c.children].filter(x => x.dataset.bkp === k).map(x => x.dataset.bk); }
+  function move(d){ if (!cur) return; const s = sib(cur, d); if (!s) return;
+    const c = cur.parentElement; d < 0 ? c.insertBefore(cur, s) : c.insertBefore(s, cur); record(c); renumber(); mark(); pick(cur); cur.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  function hide(){ if (!cur) return; const k = cur.dataset.bk;
+    if (cur.dataset.hidden) { delete cur.dataset.hidden; LAYOUT.hidden = LAYOUT.hidden.filter(x => x !== k); }
+    else { cur.dataset.hidden = '1'; LAYOUT.hidden.push(k); }
+    renumber(); mark(); pick(cur); }
+  $t('bk-up').onclick = () => move(-1); $t('bk-down').onclick = () => move(1); $t('bk-hide').onclick = hide;
+  $t('bk-parent').onclick = () => { const p = cur && cur.parentElement.closest('[data-bk]'); if (p) pick(p); };
+  document.addEventListener('click', e => {
+    if (!on || e.target.closest('#bk-tools,#ed-bar')) return;
+    const el = e.target.closest('[data-bk]');
+    if (el) { if (!e.target.closest('[contenteditable="true"]')) { e.preventDefault(); e.stopPropagation(); } pick(el); } else pick(null);
+  }, true);
+  addEventListener('scroll', () => { if (cur) pick(cur); }, { passive: true });
+
+  /* текст */
+  function start(el){
+    if (!owner || el.isContentEditable) return;
+    const before = el.innerHTML; el.contentEditable = 'true'; el.classList.add('editing'); el.focus();
+    const finish = () => {
+      el.removeEventListener('blur', finish); el.removeEventListener('keydown', key);
+      el.removeAttribute('contenteditable'); el.classList.remove('editing');
+      const now = clean(el.innerHTML); if (now !== clean(before)) { EDITS[el.dataset.ek] = now; el.innerHTML = now; mark(); if (!on) { clearTimeout(tm); tm = setTimeout(save, 1200); } }
+    };
+    const key = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); el.blur(); } if (e.key === 'Escape') { el.innerHTML = before; el.blur(); } };
+    el.addEventListener('blur', finish); el.addEventListener('keydown', key);
+  }
+  texts.forEach(el => el.addEventListener('dblclick', e => { e.stopPropagation(); start(el); }));
+
+  function setOn(v){ on = v; document.body.classList.toggle('editmode', v); $t('ed-toggle').textContent = v ? 'Готово' : '✎ Редактировать';
+    $t('ed-more').hidden = !v; if (!v) { pick(null); if (dirty) save(); } }
+  $t('ed-toggle').onclick = () => setOn(!on);
+  $t('ed-save').onclick = save; $t('ed-export').onclick = exportHtml;
+  $t('ed-reset').onclick = e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Точно сбросить?'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Сбросить раскладку'; }, 3000); return; } LAYOUT.order = {}; LAYOUT.hidden = []; document.querySelectorAll('[data-hidden]').forEach(x => delete x.dataset.hidden); renumber(); mark(); save(); };
+  addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  (async () => {
+    if (!window.claude || !claude.use) return;
+    const [user, a, d] = await Promise.all([claude.use('user'), claude.use('artifact'), claude.use('downloads')]);
+    const isOwn = !!(user && ((await user.isOwner()) || (await user.canEdit())));
+    if (!isOwn || !a) return;
+    art = a; dl = d; owner = true; document.body.classList.add('can-edit'); $t('ed-bar').hidden = false; status();
+    let was = ''; try { was = sessionStorage.getItem('ed-on'); } catch(e) {}
+    if (was) setOn(true);
+  })();
+})();
+/*EDITOR-END*/
+</script>
+</body>
+</html>
